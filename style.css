@@ -84,3 +84,5 @@ pre.file { margin: 0; padding: 20px 22px; overflow-x: auto; border: 1px solid va
 footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--edge); font-size: 0.85em; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .hero > *, .split > *, .cards > *, .steps > * { min-width: 0; }
+.teaser { text-align: center; max-width: 720px; margin-left: auto; margin-right: auto; }
+.teaser .pill { border-color: var(--accent-2); }
