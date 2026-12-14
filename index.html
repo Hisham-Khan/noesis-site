@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The Noesis website: what Noesis does for the people who would use it, and how to get it. -->
+<!-- The Noesis home page: what Noesis does, and the waitlist. -->
 <!-- Copyright Noesis. All rights reserved. -->
 <html lang="en">
 <head>
@@ -10,7 +10,7 @@
 <meta name="description" content="Noesis takes your AI model from your laptop to the chip, and keeps it running there. Early access opening soon.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Noesis: your AI model, on any device">
-<meta property="og:description" content="From your laptop to the chip, and kept running there. Early access opening soon.">
+<meta property="og:description" content="Noesis takes your AI model from your laptop to the chip, and keeps it running there. Early access opening soon.">
 <meta property="og:url" content="https://hisham-khan.github.io/noesis-site/">
 <meta property="og:image" content="https://hisham-khan.github.io/noesis-site/images/share.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,23 +21,21 @@
 </head>
 <body>
 <header>
-  <a class="brand" href="#top"><img src="icon.png" alt="" width="30" height="30">Noesis</a>
-  <nav aria-label="Sections">
-    <a href="#how">How it works</a>
-    <a href="#features">Features</a>
-    <a href="#runs">Where it runs</a>
-    <a href="#faq">FAQ</a>
+  <a class="brand" href="./"><img src="icon.png" alt="" width="30" height="30">Noesis</a>
+  <nav aria-label="Pages">
+    <a href="./" aria-current="page">Home</a>
+    <a href="how-it-works.html">How it works</a>
     <a class="button primary small" href="#early-access">Join the waitlist</a>
   </nav>
 </header>
 
-<main id="top">
+<main>
   <div class="hero">
     <div>
       <p class="pill">Early access opening soon</p>
       <h1>Your AI model.<br>On any device.</h1>
       <p class="lead">Noesis takes your model from your laptop to the chip, and keeps it running there. No glue scripts. No guesswork. No bricked devices.</p>
-      <p class="actions"><a class="button primary" href="#early-access">Join the waitlist</a><a class="button" href="#how">See how it works</a></p>
+      <p class="actions"><a class="button primary" href="#early-access">Join the waitlist</a><a class="button" href="how-it-works.html">See how it works</a></p>
     </div>
     <div class="terminal" role="img" aria-label="A terminal: noesis init starts the finger-counting example, noesis run builds it and it counts the fingers in all six pictures correctly">
       <div class="bar"><i></i><i></i><i></i></div>
@@ -53,12 +51,14 @@ fingers: done: 6 pictures, <span class="good">6 of them counted rightly</span></
     </div>
   </div>
 
-  <figure class="shot">
-    <img src="images/studio-project.png" width="1926" height="1130" alt="Noesis Studio in VS Code: a project with its Run, Build, Validate, Flash and Debug actions beside its noesis.yml">
-    <figcaption>Noesis Studio lives in VS Code. Every button is a command you can script.</figcaption>
-  </figure>
+  <ul class="proof" aria-label="Noesis in numbers">
+    <li><b>4</b><span>AI runtimes, one API</span></li>
+    <li><b>3</b><span>platforms: Zephyr, Linux, Windows</span></li>
+    <li><b>7</b><span>examples to start from</span></li>
+    <li><b>0</b><span>bytes of your data sent anywhere</span></li>
+  </ul>
 
-  <section id="how">
+  <section>
     <h2 class="title">Shipping AI to a device usually takes six tools and a lot of luck. Noesis takes one.</h2>
     <ol class="steps">
       <li><b>Bring a model, or just data</b><span>TensorFlow Lite, ONNX or PyTorch. No model yet? Train one on your data, sized for your boards.</span></li>
@@ -70,87 +70,14 @@ fingers: done: 6 pictures, <span class="good">6 of them counted rightly</span></
     </ol>
   </section>
 
-  <section class="split">
-    <div>
-      <h2>One file. Every board.</h2>
-      <p class="lead">Describe your model and your boards once. A sensor on a microcontroller and a hub on a Raspberry Pi, from the same project.</p>
-      <p>Switching boards or runtimes is a one-line change. Converters, compilers, builds and flashing? Handled.</p>
-    </div>
-<pre class="file" tabindex="0"><code><span class="muted"># noesis.yml</span>
-<span class="key">models</span>:
-  - <span class="key">id</span>: wake_word
-    <span class="key">source</span>: {<span class="key">framework</span>: tflite, <span class="key">path</span>: models/wake_word.tflite}
-
-<span class="key">targets</span>:
-  - <span class="key">name</span>: sensor
-    <span class="key">os</span>: zephyr
-    <span class="key">board</span>: nrf54l15dk/nrf54l15/cpuapp
-    <span class="key">runtime</span>: tflm
-    <span class="key">deploy</span>: {<span class="key">mode</span>: mcuboot-image}
-
-  - <span class="key">name</span>: hub
-    <span class="key">os</span>: linux
-    <span class="key">board</span>: rpi5
-    <span class="key">runtime</span>: litert
-    <span class="key">deploy</span>: {<span class="key">mode</span>: linux-file}</code></pre>
-  </section>
-
-  <section class="split reverse">
-    <figure class="shot">
-      <img src="images/studio-report.png" width="1926" height="1130" loading="lazy" alt="A Noesis report: all seven compatibility checks pass, with the model's memory and size">
-    </figure>
-    <div>
-      <h2>Know before you flash</h2>
-      <p class="lead">No more finding out on the bench. Every build tells you whether the model fits, what memory it needs and how fast it runs.</p>
-      <p>And every number says where it came from: an estimate, a simulator or the real device.</p>
-    </div>
-  </section>
-
-  <section id="features">
-    <h2 class="title">Everything you need. Nothing you don't.</h2>
-    <div class="cards">
-      <div><h3>One API, four runtimes</h3><p>The same few C calls on TensorFlow Lite Micro, ExecuTorch, LiteRT and ONNX Runtime.</p></div>
+  <section>
+    <h2 class="title">Built for the people who ship devices.</h2>
+    <div class="rows">
+      <div><h3>Know before you flash</h3><p>No more finding out on the bench. Every build tells you whether the model fits, and how fast it runs.</p></div>
       <div><h3>Updates that won't brick</h3><p>Checked before they ship, checked again at boot, rolled back if anything is off.</p></div>
-      <div><h3>Your tools, not ours</h3><p>Zephyr, MCUboot, CMake and VS Code, exactly as you use them today. No lock-in, no black box.</p></div>
       <div><h3>Private by design</h3><p>Everything runs on your machine, even offline. Your model, data and code never leave it.</p></div>
-      <div><h3>CI-ready from day one</h3><p>Every action is a <code>noesis</code> command with JSON output. What works on your desk works in your pipeline.</p></div>
-      <div><h3>Works with your AI assistant</h3><p>A built-in MCP server lets your assistant build, check and run your project for you.</p></div>
     </div>
-  </section>
-
-  <section class="split">
-    <div>
-      <h2>Five calls. Any runtime.</h2>
-      <p class="lead">Load, fill, run, read. Your application never touches board or runtime code.</p>
-      <p>The same source builds for Zephyr and for Linux, and a new model drops in without a single change.</p>
-    </div>
-<pre class="file" tabindex="0"><code><span class="key">#include</span> &lt;noesis/noesis.h&gt;
-
-<span class="key">const struct</span> noesis_model *model;
-<span class="key">struct</span> noesis_tensor in, out;
-
-noesis_load(<span class="good">"wake_word"</span>, &amp;model);
-noesis_init(model);
-
-noesis_input(model, 0, &amp;in);
-<span class="muted">/* fill in.data from the microphone */</span>
-noesis_invoke(model);
-noesis_output(model, 0, &amp;out);</code></pre>
-  </section>
-
-  <section id="runs">
-    <h2 class="title">From microcontrollers to your laptop</h2>
-    <div class="cards three">
-      <div><h3>Microcontrollers</h3><p>Any board Zephyr supports, including Arm Ethos-U NPUs.</p><ul class="chips"><li>TensorFlow Lite Micro</li><li>ExecuTorch</li></ul></div>
-      <div><h3>Linux boards</h3><p>Raspberry Pi 5, NXP i.MX 93 and other Linux boards.</p><ul class="chips"><li>LiteRT</li><li>ONNX Runtime</li><li>ExecuTorch</li></ul></div>
-      <div><h3>Your computer</h3><p>Windows and Linux programs, to try a model before any board arrives.</p><ul class="chips"><li>LiteRT</li><li>ONNX Runtime</li><li>ExecuTorch</li></ul></div>
-    </div>
-    <h3>Start from something that already works</h3>
-    <ul class="chips big">
-      <li>Keyword spotting</li><li>Anomaly detection</li><li>Finger counting</li>
-      <li>Object detection</li><li>Segmentation</li><li>Two models in a cascade</li><li>Visual wake words</li>
-    </ul>
-    <p class="muted">Every example runs on every runtime above, with the same answers.</p>
+    <p><a class="more" href="how-it-works.html">See how it works →</a></p>
   </section>
 
   <section class="teaser">
@@ -161,28 +88,13 @@ noesis_output(model, 0, &amp;out);</code></pre>
 
   <section id="faq">
     <h2 class="title">Questions</h2>
-    <dl class="faq">
-      <div>
-        <dt>When can I try it?</dt>
-        <dd>Soon. We're opening the doors to a small first group of users. <a href="#early-access">Join the waitlist</a> to be one of them.</dd>
-      </div>
-      <div>
-        <dt>Do I need to send my model or data anywhere?</dt>
-        <dd>Never. Training, building and testing all happen on your own machine.</dd>
-      </div>
-      <div>
-        <dt>Which computers does it run on?</dt>
-        <dd>Windows, macOS and Linux, through VS Code or VSCodium, or from the command line alone.</dd>
-      </div>
-      <div>
-        <dt>Do I have to change how I build my firmware?</dt>
-        <dd>No. Noesis uses Zephyr's own tools and CMake, and shows you every command it runs.</dd>
-      </div>
-      <div>
-        <dt>I don't have a board yet. Can I still start?</dt>
-        <dd>Yes. Start on a simulated board or right on your laptop. When the hardware arrives, it's a one-line change.</dd>
-      </div>
-    </dl>
+    <div class="faq">
+      <details><summary>When can I try it?</summary><p>Soon. We're opening the doors to a small first group of users. <a href="#early-access">Join the waitlist</a> to be one of them.</p></details>
+      <details><summary>Do I need to send my model or data anywhere?</summary><p>Never. Training, building and testing all happen on your own machine.</p></details>
+      <details><summary>Which computers does it run on?</summary><p>Windows, macOS and Linux, through VS Code or VSCodium, or from the command line alone.</p></details>
+      <details><summary>Do I have to change how I build my firmware?</summary><p>No. Noesis uses Zephyr's own tools and CMake, and shows you every command it runs.</p></details>
+      <details><summary>I don't have a board yet. Can I still start?</summary><p>Yes. Start on a simulated board or right on your laptop. When the hardware arrives, it's a one-line change.</p></details>
+    </div>
   </section>
 
   <section class="cta" id="early-access">
@@ -193,8 +105,8 @@ noesis_output(model, 0, &amp;out);</code></pre>
 </main>
 
 <footer>
-  <p>© 2026 Noesis. All rights reserved. No part of this site may be used to train, fine-tune or evaluate AI models.</p>
-  <p>Zephyr, TensorFlow, LiteRT, ONNX Runtime, ExecuTorch, PyTorch, Arm, Ethos, Raspberry Pi, NXP, i.MX, Linux, Windows, macOS, VS Code and other names are trademarks of their owners. Noesis is not affiliated with or endorsed by them.</p>
+  <div class="footrow"><span>© 2026 Noesis</span><span><a href="./">Home</a><a href="how-it-works.html">How it works</a><a href="mailto:mohammedhishamullahkhan@outlook.com?subject=Noesis%20early%20access">Contact</a></span></div>
+  <p>No part of this site may be used to train, fine-tune or evaluate AI models. Zephyr, TensorFlow, LiteRT, ONNX Runtime, ExecuTorch, PyTorch, Arm, Ethos, Raspberry Pi, NXP, i.MX, Linux, Windows, macOS, VS Code and other names are trademarks of their owners. Noesis is not affiliated with or endorsed by them.</p>
 </footer>
 </body>
 </html>
