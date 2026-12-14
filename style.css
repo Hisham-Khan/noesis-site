@@ -92,7 +92,8 @@ nav a[aria-current="page"] { color: var(--text); }
 .proof li { display: flex; flex-direction: column; padding: 18px 22px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--surface); }
 .proof b { font-size: 2.2em; line-height: 1.15; font-weight: 600; color: var(--accent-2); }
 .proof span { color: var(--muted); }
-.more { display: inline-block; margin-top: 18px; color: var(--accent); font-weight: 600; }
+.more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; padding: 0 22px; border-radius: 9px; color: #fff; font-weight: 600; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.more:hover { filter: brightness(1.1); }
 .footrow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-bottom: 10px; color: var(--text); }
 .footrow span:last-child { display: flex; gap: 20px; }
 .proof > * { min-width: 0; }
