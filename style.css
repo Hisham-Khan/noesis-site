@@ -8,7 +8,7 @@
   --muted: #717171;
   --page: #ffffff;
   --good: #388a34;
-  --code-key: #0451a5;
+  --code-key: #005fb8;
   --surface: color-mix(in srgb, var(--text) 3.5%, var(--page));
   --raised: color-mix(in srgb, var(--text) 7%, var(--page));
   --edge: color-mix(in srgb, var(--text) 11%, transparent);
@@ -18,7 +18,7 @@
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --accent: #0078d4; --accent-2: #b180d7; --focus: #0078d4; --text: #cccccc; --muted: #9d9d9d; --page: #1f1f1f; --good: #73c991; --code-key: #9cdcfe; }
+  :root { --accent: #0078d4; --accent-2: #b180d7; --focus: #0078d4; --text: #cccccc; --muted: #9d9d9d; --page: #1f1f1f; --good: #73c991; --code-key: #4daafc; }
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 80px; }
