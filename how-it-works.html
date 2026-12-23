@@ -98,6 +98,35 @@ noesis_invoke(model);
 noesis_output(model, 0, &amp;out);</code></pre>
   </section>
 
+  <section class="split words-first">
+    <div>
+      <h2>Eyes and ears included.</h2>
+      <p class="lead">Cameras, microphones, sensors, displays and speakers. Your code opens each one by name, and stays the same from board to board.</p>
+      <p>No hardware on your desk yet? Play a recording in its place, then switch to the real thing without touching your code.</p>
+      <p>Or save what a live camera or microphone picks up on your computer, and run it again as often as you like.</p>
+    </div>
+<pre class="file" tabindex="0"><code><span class="muted"># noesis.yml</span>
+<span class="key">peripherals</span>:
+  <span class="key">mic</span>: {<span class="key">kind</span>: microphone, <span class="key">rate</span>: 16000}
+
+<span class="key">targets</span>:
+  - <span class="key">name</span>: simulator
+    <span class="key">os</span>: zephyr
+    <span class="key">board</span>: native_sim/native/64
+    <span class="key">runtime</span>: tflm
+    <span class="key">deploy</span>: {<span class="key">mode</span>: in-image}
+    <span class="key">bind</span>:
+      <span class="key">mic</span>: wav:tests/yes.wav
+
+  - <span class="key">name</span>: hub
+    <span class="key">os</span>: linux
+    <span class="key">board</span>: rpi5
+    <span class="key">runtime</span>: litert
+    <span class="key">deploy</span>: {<span class="key">mode</span>: linux-file}
+    <span class="key">bind</span>:
+      <span class="key">mic</span>: {<span class="key">device</span>: <span class="good">"hw:1,0"</span>}</code></pre>
+  </section>
+
   <section>
     <h2 class="title">Everything you need. Nothing you don't.</h2>
     <div class="cards">
