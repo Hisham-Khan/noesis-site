@@ -66,6 +66,60 @@
     <span class="key">runtime</span>: litert</code></pre>
   </section>
 
+  <section class="switch" aria-labelledby="switch-title">
+    <h2 class="title" id="switch-title">Change the board. Keep your code.</h2>
+    <p class="lead title">Our handwritten digits example, moved around. The marked lines are what changes from the first one. The application's code doesn't.</p>
+    <div class="switcher" role="group" aria-label="Where the project runs">
+      <input type="radio" name="where" id="w1" checked><label for="w1">nRF54L15 DK</label>
+      <input type="radio" name="where" id="w2"><label for="w2">Another board</label>
+      <input type="radio" name="where" id="w3"><label for="w3">Another runtime</label>
+      <input type="radio" name="where" id="w4"><label for="w4">Raspberry Pi 5</label>
+      <input type="radio" name="where" id="w5"><label for="w5">Your Windows PC</label>
+<pre class="file p1" tabindex="0"><code><span class="muted"># noesis.yml</span>
+<span class="key">targets</span>:
+  - <span class="key">name</span>: nrf54l15dk
+    <span class="key">os</span>: zephyr
+    <span class="key">board</span>: nrf54l15dk/nrf54l15/cpuapp
+    <span class="key">runtime</span>: tflm
+    <span class="key">deploy</span>: {mode: in-image}
+    <span class="key">bind</span>:
+      <span class="key">display</span>: {device: "chosen:zephyr,display"}</code></pre>
+<pre class="file p2" tabindex="0"><code><span class="muted"># noesis.yml</span>
+<span class="key">targets</span>:
+<mark>  - <span class="key">name</span>: frdm_mcxn947</mark>
+    <span class="key">os</span>: zephyr
+<mark>    <span class="key">board</span>: frdm_mcxn947/mcxn947/cpu0</mark>
+    <span class="key">runtime</span>: tflm
+    <span class="key">deploy</span>: {mode: in-image}
+    <span class="key">bind</span>:
+      <span class="key">display</span>: {device: "chosen:zephyr,display"}</code></pre>
+<pre class="file p3" tabindex="0"><code><span class="muted"># noesis.yml</span>
+<span class="key">targets</span>:
+  - <span class="key">name</span>: nrf54l15dk
+    <span class="key">os</span>: zephyr
+    <span class="key">board</span>: nrf54l15dk/nrf54l15/cpuapp
+<mark>    <span class="key">runtime</span>: executorch</mark>
+    <span class="key">deploy</span>: {mode: in-image}
+    <span class="key">bind</span>:
+      <span class="key">display</span>: {device: "chosen:zephyr,display"}</code></pre>
+<pre class="file p4" tabindex="0"><code><span class="muted"># noesis.yml</span>
+<span class="key">targets</span>:
+<mark>  - <span class="key">name</span>: rpi5</mark>
+<mark>    <span class="key">os</span>: linux</mark>
+<mark>    <span class="key">board</span>: rpi5</mark>
+<mark>    <span class="key">runtime</span>: litert</mark></code></pre>
+<pre class="file p5" tabindex="0"><code><span class="muted"># noesis.yml</span>
+<span class="key">targets</span>:
+<mark>  - <span class="key">name</span>: host</mark>
+<mark>    <span class="key">os</span>: windows</mark>
+<mark>    <span class="key">board</span>: host</mark>
+<mark>    <span class="key">runtime</span>: onnxruntime</mark>
+    <span class="key">bind</span>:
+<mark>      <span class="key">display</span>: {adapter: window, title: digits}</mark>
+<mark>      <span class="key">touch</span>: {adapter: mouse}</mark></code></pre>
+    </div>
+  </section>
+
   <section class="split reverse">
     <figure class="shot">
       <img src="images/studio-report.png" width="1926" height="1130" loading="lazy" alt="A Noesis report: all seven compatibility checks pass, with the model's memory and size">
