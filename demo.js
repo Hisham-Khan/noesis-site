@@ -9,12 +9,14 @@
   const SIZE = 96; // the drawing area of the example on a device, in its pixels
   const PAUSE = 1500; // a pen that stays up this long starts a new digit
   const MOST = 512; // points the example keeps
-  const { render, run, drawings } = globalThis.digits;
+  const NONE = 10; // the answer after the ten digits: not a digit
+  const { GRID, render, run, drawings } = globalThis.digits;
   const pad = $("pad"), sees = $("sees"), bars = [...$("bars").children];
   let strokes = [], pen = null, lifted = 0, frame = 0, playing = 0, touched = false, last = -1;
+  let took = 0, answered = -Infinity; // how long the last answer took, and when it came
 
-  /** Draws the strokes, and the model's 8 x 8 view of them. */
-  function paint(counts) {
+  /** Draws the strokes, and the model's 32 x 32 view of them. */
+  function paint(ink) {
     const g = pad.getContext("2d"), k = pad.width / SIZE;
     g.clearRect(0, 0, pad.width, pad.height);
     g.strokeStyle = getComputedStyle(pad).color;
@@ -26,13 +28,10 @@
       if (s.length === 1) g.lineTo(s[0][0] * k, s[0][1] * k);
       g.stroke();
     }
-    const v = sees.getContext("2d"), cell = sees.width / 8;
+    const v = sees.getContext("2d"), cell = sees.width / GRID;
     v.clearRect(0, 0, sees.width, sees.height);
     v.fillStyle = getComputedStyle(sees).color;
-    counts?.forEach((c, i) => {
-      v.globalAlpha = c / 16;
-      v.fillRect((i % 8) * cell, Math.floor(i / 8) * cell, cell, cell);
-    });
+    ink?.forEach((dark, i) => { if (dark) v.fillRect((i % GRID) * cell, Math.floor(i / GRID) * cell, cell, cell); });
   }
 
   /** Reads the drawing as it is now and shows the answer; gives the answer in words. */
@@ -41,33 +40,46 @@
     $("hint").classList.toggle("gone", strokes.length > 0);
     if (!strokes.length) {
       paint();
-      $("guess").textContent = "?";
+      $("guess").textContent = "–";
       $("sure").textContent = "Waiting for a digit";
       bars.forEach((b) => bar(b, 0, false));
       return "";
     }
     const from = performance.now();
-    const counts = render(strokes), odds = run(counts);
-    const took = performance.now() - from;
-    paint(counts);
+    const ink = render(strokes), odds = run(ink);
+    answered = performance.now();
+    took = answered - from;
+    paint(ink);
     const best = odds.indexOf(Math.max(...odds)), percent = Math.min(99, Math.round(odds[best] * 100));
-    const sure = odds[best] >= 0.6 ? `${percent}% sure` : `Not sure yet: ${percent}%`;
-    $("guess").textContent = best;
+    const digit = best !== NONE, certain = odds[best] >= 0.6;
+    const sure = !certain ? `Not sure yet: ${percent}%` : digit ? `${percent}% sure` : `Not a digit, ${percent}% sure`;
+    $("guess").textContent = digit ? best : "?";
     $("sure").textContent = sure;
     $("took").textContent = `${took.toFixed(1)} ms`;
     bars.forEach((b, i) => bar(b, odds[i], i === best));
-    return `${best}, ${sure}`;
+    return digit ? `${best}, ${sure}` : sure;
   }
 
-  /** Shows one digit's likelihood. */
+  /** Keeps up with the pen: draws every frame, and asks the model as often as this device can without
+      the line falling behind the hand. */
+  function follow() {
+    frame = 0;
+    if (strokes.length && performance.now() - answered < 2 * took) {
+      $("hint").classList.add("gone");
+      paint(render(strokes));
+      soon();
+    } else read();
+  }
+
+  /** Shows one answer's likelihood. */
   function bar(row, odds, top) {
     row.classList.toggle("top", top);
     row.querySelector("b").style.transform = `translateX(${odds * 100 - 101}%)`;
     row.querySelector("em").textContent = `${Math.min(99, Math.round(odds * 100))}%`;
   }
 
-  /** Reads the drawing once before the next frame, however many points arrive. */
-  const soon = () => { frame ||= requestAnimationFrame(read); };
+  /** Follows the drawing once before the next frame, however many points arrive. */
+  const soon = () => { frame ||= requestAnimationFrame(follow); };
 
   /** Empties the pad, and stops a drawing that is playing. */
   function clear() {
@@ -111,11 +123,11 @@
       $("said").textContent = read();
     });
 
-  /** Draws one of the built-in digits, as a hand would; at once for those who asked for less motion. */
+  /** Draws one of the built-in drawings, as a hand would, a digit unless it was asked for; at once for those who asked for less motion. */
   function play(aloud) {
     clear();
     let digit;
-    do digit = Math.floor(Math.random() * drawings.length); while (digit === last);
+    do digit = Math.floor(Math.random() * (aloud ? drawings.length : NONE)); while (digit === last);
     last = digit;
     // in the middle of the pad: the model's view of a drawing doesn't depend on where it is
     const middle = (axis) => {
@@ -132,10 +144,12 @@
         const [n, p] = points[shown];
         (strokes[n] ||= []).push(p);
       }
-      const said = read();
-      if (shown < points.length) playing = requestAnimationFrame(step);
-      else {
+      if (shown < points.length) {
+        soon();
+        playing = requestAnimationFrame(step);
+      } else {
         playing = 0;
+        const said = read();
         if (aloud) $("said").textContent = said;
       }
     };

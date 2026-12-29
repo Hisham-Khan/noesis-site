@@ -7,20 +7,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'">
 <meta name="robots" content="noai, noimageai">
-<meta name="description" content="Noesis takes your AI model from your laptop to the chip, and keeps it running there. Early access opening soon.">
+<meta name="description" content="Your AI model, on any device. Noesis takes it from your laptop to the chip, and keeps it running there. Early access opening soon.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Noesis: your AI model, on any device">
-<meta property="og:description" content="Noesis takes your AI model from your laptop to the chip, and keeps it running there. Early access opening soon.">
+<meta property="og:title" content="Noesis | On-device AI, from model to machine">
+<meta property="og:description" content="Your AI model, on any device. Noesis takes it from your laptop to the chip, and keeps it running there. Early access opening soon.">
 <meta property="og:url" content="https://hisham-khan.github.io/noesis-site/">
 <meta property="og:image" content="https://hisham-khan.github.io/noesis-site/images/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://hisham-khan.github.io/noesis-site/">
-<title>Noesis: your AI model, on any device</title>
+<title>Noesis | On-device AI, from model to machine</title>
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css?v=e891bd80">
-<script src="digits-model.js?v=9bc941c7" defer></script>
-<script src="digits.js?v=dc6bbb56" defer></script>
-<script src="demo.js?v=e5ff02ea" defer></script>
+<script src="digits-model.js?v=b973863d" defer></script>
+<script src="digits.js?v=798c0229" defer></script>
+<script src="demo.js?v=fb4be304" defer></script>
 </head>
 <body>
 <header>
@@ -37,8 +37,8 @@
   <div class="hero">
     <div>
       <p class="pill">Early access opening soon</p>
-      <h1>Your AI model.<br>On any device.</h1>
-      <p class="lead">Noesis takes your model from your laptop to the chip, and keeps it running there. No glue scripts. No guesswork. No bricked devices.</p>
+      <h1>Where silicon<br>learns to think.</h1>
+      <p class="lead">Your AI model, on any device. Noesis takes it from your laptop to the chip, and keeps it running there. No glue scripts. No guesswork. No bricked devices.</p>
       <p class="actions"><a class="button primary" href="#early-access">Join the waitlist</a><a class="button" href="#try">Try it right here</a></p>
     </div>
     <div class="terminal" role="img" aria-label="A terminal: noesis init starts the finger-counting example, noesis run builds it and it counts the fingers in all six pictures correctly">
@@ -64,17 +64,17 @@
 
   <section id="try" aria-labelledby="try-title">
     <h2 class="title" id="try-title">Don't take our word for it. Draw a digit.</h2>
-    <p class="lead title">This is the model from our handwritten digits example: 92 KB, small enough for a microcontroller. It is running right here, in your browser.</p>
+    <p class="lead title">This is the model from our handwritten digits example: 44 KB, small enough for a microcontroller. It reads slanted and wobbly digits, and it can tell when a drawing isn't one. It is running right here, in your browser.</p>
     <noscript><p class="pill">The live demos need JavaScript.</p></noscript>
     <div class="demo digit" id="digit" hidden>
       <div class="padbox">
         <canvas id="pad" width="576" height="576" role="img" aria-label="Drawing area for a digit. Without a pointer, use the button Draw one for me."></canvas>
-        <p class="hint" id="hint">Draw a digit, 0 to 9</p>
+        <p class="hint" id="hint">Draw a digit, or try to fool it</p>
         <div class="demobuttons"><button class="button" type="button" id="play">Draw one for me</button><button class="button" type="button" id="clear">Clear</button></div>
       </div>
       <div class="answer">
         <div class="reading">
-          <p class="guess"><b id="guess">?</b><span id="sure">Waiting for a digit</span></p>
+          <p class="guess"><b id="guess">–</b><span id="sure">Waiting for a digit</span></p>
           <figure class="sees"><canvas id="sees" width="96" height="96" aria-hidden="true"></canvas><figcaption>What the model sees</figcaption></figure>
         </div>
         <ol class="bars" id="bars" aria-hidden="true">
@@ -88,6 +88,7 @@
           <li><span>7</span><i><b></b></i><em>0%</em></li>
           <li><span>8</span><i><b></b></i><em>0%</em></li>
           <li><span>9</span><i><b></b></i><em>0%</em></li>
+          <li><span>?</span><i><b></b></i><em>0%</em></li>
         </ol>
         <ul class="facts">
           <li><b id="took">0.0 ms</b><span>per answer, on this device</span></li>
@@ -96,7 +97,7 @@
         <p class="unseen" id="said" role="status"></p>
       </div>
     </div>
-    <p class="fine">The same weights and the same whole-number arithmetic as on a device, run by a small script on this page. Trained on our own strokes and, in changed form, on <a href="https://archive.ics.uci.edu/dataset/80">Optical Recognition of Handwritten Digits</a> by E. Alpaydin and C. Kaynak (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+    <p class="fine">The same weights and the same whole-number arithmetic as on a device, run by a small script on this page. Trained with Noesis, on our own strokes and, in changed form, on <a href="https://archive.ics.uci.edu/dataset/80">Optical Recognition of Handwritten Digits</a> by E. Alpaydin and C. Kaynak (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
   </section>
 
   <section id="fit" aria-labelledby="fit-title">

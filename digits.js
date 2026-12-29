@@ -4,7 +4,7 @@
    Copyright Noesis. All rights reserved. */
 "use strict";
 (() => {
-  const GRID = 32, BLOCK = 4, FILL = 26, CELLS = GRID / BLOCK;
+  const GRID = 32, FILL = 26;
   const model = globalThis.digitsModel;
   const bytes = Uint8Array.from(atob(model.data), (c) => c.charCodeAt(0));
   let at = 0;
@@ -19,7 +19,8 @@
   /** Whole-number division, towards zero, as C does it. */
   const div = (a, b) => Math.trunc(a / b);
 
-  /** The 64 ink counts (0 to 16) of a drawing: strokes of [x, y] points, in whole pixels. */
+  /** The 32 x 32 picture of a drawing, 1 where there is ink: strokes of [x, y] points, in whole
+      pixels, scaled and centred as the application does it. */
   function render(strokes) {
     const all = strokes.flat();
     const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
@@ -45,71 +46,100 @@
         px = cx; py = cy;
       });
     }
-    const counts = new Uint8Array(CELLS * CELLS);
-    for (let y = 0; y < GRID; y++)
-      for (let x = 0; x < GRID; x++) counts[div(y, BLOCK) * CELLS + div(x, BLOCK)] += ink[y * GRID + x];
-    return counts;
+    return ink;
   }
 
-  /** Scales a sum by a layer's 31-bit multiplier and shift, rounding as TensorFlow Lite does. */
+  /** Scales a sum by a layer's 31-bit multiplier and shift, rounding as TensorFlow Lite does. The
+      product has up to 62 bits, more than a number holds, so it is taken in two parts. */
   function rescale(sum, mult, shift) {
-    const product = BigInt(sum) * (shift > 0 ? 1n << BigInt(shift) : 1n) * BigInt(mult);
-    const high = Number((product + (product >= 0n ? 1n << 30n : 1n - (1n << 30n))) / (1n << 31n));
+    if (shift > 0) sum *= 2 ** shift;
+    const low = sum * (mult & 0xffff), carry = Math.floor(low / 65536), rest = low - carry * 65536;
+    const top = sum * (mult >> 16) + carry; // the product is top * 65536 + rest
+    const high = top >= 0 ? Math.floor((top + 16384) / 32768) : Math.floor((top - 16384) / 32768) + (rest >= 0 ? 1 : 0);
     if (shift >= 0) return high;
     const mask = 2 ** -shift - 1;
     return (high >> -shift) + ((high & mask) > (mask >> 1) + (high < 0 ? 1 : 0) ? 1 : 0);
   }
-  const clamp = (v) => Math.max(-128, Math.min(127, v));
+  /** One output value of a layer: every layer but the last keeps nothing below its zero (ReLU),
+      which is the smallest value there is. */
+  const settle = (l, o, sum) =>
+    l.outZero === -128 && sum <= 0 ? -128 : Math.max(-128, Math.min(127, rescale(sum, l.mult[o], l.shift[o]) + l.outZero));
 
-  /** A 3 x 3 convolution with ReLU over an 8 x 8 picture. */
-  function convolve(input, depth, l) {
-    const output = new Int8Array(CELLS * CELLS * l.out);
-    for (let y = 0; y < CELLS; y++) for (let x = 0; x < CELLS; x++) for (let o = 0; o < l.out; o++) {
+  /** A 3 x 3 convolution of a one-channel picture that halves its width and height. */
+  function halve(input, side, l) {
+    const half = side / 2, output = new Int8Array(half * half * l.out);
+    for (let y = 0; y < half; y++) for (let x = 0; x < half; x++) for (let o = 0; o < l.out; o++) {
       let sum = l.bias[o];
       for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
-        const v = y + j - 1, u = x + i - 1;
-        if (v < 0 || u < 0 || v >= CELLS || u >= CELLS) continue;
-        const from = (v * CELLS + u) * depth, w = o * l.size + (j * 3 + i) * depth;
-        for (let d = 0; d < depth; d++) sum += (input[from + d] - l.inZero) * l.weights[w + d];
+        const v = 2 * y + j, u = 2 * x + i;
+        if (v < side && u < side) sum += (input[v * side + u] - l.inZero) * l.weights[o * 9 + j * 3 + i];
       }
-      // ReLU: a sum below zero is the smallest value, whatever its scale
-      output[(y * CELLS + x) * l.out + o] = sum <= 0 ? l.outZero : clamp(rescale(sum, l.mult[o], l.shift[o]) + l.outZero);
+      output[(y * half + x) * l.out + o] = settle(l, o, sum);
     }
     return output;
   }
 
-  /** The largest of each 2 x 2 block. */
-  function pool(input, depth) {
-    const half = CELLS / 2, output = new Int8Array(half * half * depth);
-    for (let y = 0; y < half; y++) for (let x = 0; x < half; x++) for (let d = 0; d < depth; d++) {
-      const v = (j, i) => input[((2 * y + j) * CELLS + 2 * x + i) * depth + d];
-      output[(y * half + x) * depth + d] = Math.max(v(0, 0), v(0, 1), v(1, 0), v(1, 1));
+  /** A 3 x 3 convolution of each channel by itself. */
+  function each(input, side, l) {
+    const { out, inZero, weights } = l, output = new Int8Array(input.length), sums = new Int32Array(out);
+    for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
+      sums.set(l.bias);
+      for (let v = Math.max(0, y - 1); v <= Math.min(side - 1, y + 1); v++)
+        for (let u = Math.max(0, x - 1); u <= Math.min(side - 1, x + 1); u++) {
+          const from = (v * side + u) * out, w = ((v - y + 1) * 3 + u - x + 1) * out;
+          for (let o = 0; o < out; o++) sums[o] += (input[from + o] - inZero) * weights[w + o];
+        }
+      for (let o = 0, to = (y * side + x) * out; o < out; o++) output[to + o] = settle(l, o, sums[o]);
     }
     return output;
   }
 
-  /** A fully connected layer, with ReLU or without. */
-  function connect(input, l, relu) {
+  /** Mixes the channels of each cell: a 1 x 1 convolution, or a fully connected layer for one cell.
+      Most inputs are zero after ReLU, so it goes input by input and passes over those. */
+  function mix(input, l) {
+    const { size, out, inZero, weights } = l, cells = input.length / size;
+    const output = new Int8Array(cells * out), sums = new Int32Array(out);
+    for (let c = 0; c < cells; c++) {
+      sums.set(l.bias);
+      for (let d = 0; d < size; d++) {
+        const v = input[c * size + d] - inZero;
+        if (v) for (let o = 0, w = d * out; o < out; o++) sums[o] += v * weights[w + o];
+      }
+      for (let o = 0; o < out; o++) output[c * out + o] = settle(l, o, sums[o]);
+    }
+    return output;
+  }
+
+  /** The mean of each channel over the whole picture. */
+  function mean(input, l) {
     const output = new Int8Array(l.out);
     for (let o = 0; o < l.out; o++) {
-      let sum = l.bias[o];
-      for (let i = 0; i < l.size; i++) sum += (input[i] - l.inZero) * l.weights[o * l.size + i];
-      output[o] = relu && sum <= 0 ? l.outZero : clamp(rescale(sum, l.mult[o], l.shift[o]) + l.outZero);
+      let sum = 0;
+      for (let i = o; i < input.length; i += l.out) sum += input[i] - l.inZero;
+      output[o] = settle(l, o, sum);
     }
     return output;
   }
 
-  /** The model's ten likelihoods, 0 to 1, for 64 ink counts. */
-  function run(counts) {
-    const [one, two, three, four] = layers;
-    let x = Int8Array.from(counts, (c) => model.table[c]);
-    x = pool(convolve(convolve(x, 1, one), one.out, two), two.out);
-    const scores = connect(connect(x, three, true), four, false);
-    const top = Math.max(...scores);
-    const powers = Array.from(scores, (s) => Math.exp((s - top) * model.scoreScale));
+  /** The model's eleven scores for a picture, before they become likelihoods. */
+  function scores(ink) {
+    let x = Int8Array.from(ink, (v) => model.table[v]), side = GRID;
+    for (const l of layers) {
+      if (l.kind === "halve") { x = halve(x, side, l); side /= 2; }
+      else if (l.kind === "each") x = each(x, side, l);
+      else if (l.kind === "mean") x = mean(x, l);
+      else x = mix(x, l);
+    }
+    return x;
+  }
+
+  /** The model's likelihoods, 0 to 1, for a picture: the ten digits, then "not a digit". */
+  function run(ink) {
+    const s = scores(ink), top = Math.max(...s);
+    const powers = Array.from(s, (v) => Math.exp((v - top) * model.scoreScale));
     const total = powers.reduce((a, b) => a + b);
     return powers.map((p) => p / total);
   }
 
-  globalThis.digits = { render, run, drawings: model.drawings, bytes: model.bytes };
+  globalThis.digits = { GRID, render, scores, run, drawings: model.drawings, bytes: model.bytes };
 })();
