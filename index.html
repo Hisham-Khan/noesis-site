@@ -101,30 +101,34 @@
 
   <section id="fit" aria-labelledby="fit-title">
     <h2 class="title" id="fit-title">Will it fit? Ask before you build.</h2>
-    <p class="lead title">Pick a model and a board. These are the answers Noesis gives.</p>
+    <p class="lead title">Pick a model you know and a board you have.</p>
     <form class="demo fit" id="fitform" hidden>
       <div class="choices">
         <fieldset><legend>Model</legend>
-          <label><input type="radio" name="model" value="digits"><span>Handwritten digits</span></label>
-          <label><input type="radio" name="model" value="kws"><span>Keyword spotting</span></label>
-          <label><input type="radio" name="model" value="fingers" checked><span>Finger counting</span></label>
+          <label><input type="radio" name="model" value="kws"><span>Keyword spotting (DS-CNN)</span></label>
+          <label><input type="radio" name="model" value="resnet"><span>ResNet-8</span></label>
+          <label><input type="radio" name="model" value="person"><span>Person detection (MobileNetV1)</span></label>
+          <label><input type="radio" name="model" value="mobile"><span>MobileNetV2, 96 px</span></label>
+          <label><input type="radio" name="model" value="mobilebig" checked><span>MobileNetV2, 224 px</span></label>
+          <label><input type="radio" name="model" value="yolo"><span>YOLOX-Nano, 416 px</span></label>
         </fieldset>
         <fieldset><legend>Board</legend>
-          <label><input type="radio" name="board" value="nrf" checked><span>nRF54L15 DK</span></label>
-          <label><input type="radio" name="board" value="mcx"><span>FRDM-MCXN947</span></label>
-          <label><input type="radio" name="board" value="rt"><span>MIMXRT1060-EVK</span></label>
+          <label><input type="radio" name="board" value="nano"><span>Arduino Nano 33 BLE Sense</span></label>
+          <label><input type="radio" name="board" value="esp" checked><span>ESP32-S3-DevKitC</span></label>
+          <label><input type="radio" name="board" value="pico"><span>Raspberry Pi Pico 2</span></label>
+          <label><input type="radio" name="board" value="nucleo"><span>STM32 Nucleo-H743ZI</span></label>
+          <label><input type="radio" name="board" value="pi"><span>Raspberry Pi 5</span></label>
         </fieldset>
       </div>
       <div class="verdict" id="verdict" data-fits="no">
         <p class="says" role="status"><b id="word">Won't fit</b><span id="why"></span></p>
         <div class="gauges" aria-hidden="true">
-          <span>Needs</span><i><b id="need"></b></i><em id="needs"></em>
-          <span>Has</span><i><b id="has"></b></i><em id="limit"></em>
+          <div id="memory"><span>Memory</span><em></em><i><b></b></i></div>
+          <div id="storage"><span>Storage</span><em></em><i><b></b></i></div>
         </div>
-        <pre><code id="line"></code></pre>
       </div>
     </form>
-    <p class="fine">Estimates from <code>noesis analyze</code> for the model alone, on TensorFlow Lite Micro, against all of the board's memory. Your application needs some of it too.</p>
+    <p class="fine">What <code>noesis analyze</code> says each model needs, as 8-bit: working memory measured by running it with TensorFlow Lite Micro, or an upper bound with LiteRT for the Raspberry Pi. The first three models are the MLPerf Tiny benchmark's. Boards count with all their main memory and flash, the Raspberry Pi 5 with 1 GB. Your application needs some of it too.</p>
   </section>
 
   <section>
@@ -140,14 +144,15 @@
   </section>
 
   <section>
-    <h2 class="title">Built for the people who ship devices.</h2>
+    <div class="head">
+      <h2 class="title">Built for the people who ship devices.</h2>
+      <p class="links"><a href="how-it-works.html">See how it works</a><a href="about.html">Why we're building it</a></p>
+    </div>
     <div class="cards">
       <div><h3>Know before you flash</h3><p>No more finding out on the bench. Every build tells you whether the model fits, and how fast it runs.</p></div>
       <div><h3>Updates that won't brick</h3><p>Checked before they ship, checked again at boot, rolled back if anything is off.</p></div>
       <div><h3>Private by design</h3><p>Everything runs on your machine, even offline. Your model, data and code never leave it.</p></div>
     </div>
-    <a class="more" href="how-it-works.html">See how it works →</a>
-    <p><a href="about.html">Why we are building Noesis</a></p>
   </section>
 
   <section class="teaser">

@@ -155,27 +155,53 @@
   seen.observe(pad);
 
   // ---- will it fit? ----
-  // memory in KiB: each model's from `noesis analyze`, each board's from its Zephyr definition
-  const NEEDS = { digits: 6.301, kws: 70.939, fingers: 678.48 };
-  const BOARDS = { nrf: 255, mcx: 320, rt: 32768 };
+  // KiB of working memory and of storage each 8-bit model needs, from `noesis analyze` on Linux,
+  // where the memory is measured: with tflm, and (pi) with litert for a Raspberry Pi 5
+  const NEEDS = {
+    kws: { memory: 23.688, storage: 52.67, pi: 94.744 },
+    resnet: { memory: 54.656, storage: 96.19, pi: 192.051 },
+    person: { memory: 101.234, storage: 325.48, pi: 467.566 },
+    mobile: { memory: 213.062, storage: 1880.02, pi: 2212.969 },
+    mobilebig: { memory: 1626.312, storage: 3919.5, pi: 10342.086 },
+    yolo: { memory: 2165.594, storage: 1195.46, pi: 34760.059 },
+  };
+  // KiB of main memory and of flash, from each board's Zephyr description
+  const BOARDS = {
+    nano: { memory: 256, storage: 1024 },
+    esp: { memory: 512, storage: 8192 },
+    pico: { memory: 520, storage: 4096 },
+    nucleo: { memory: 512, storage: 2048 },
+    pi: { memory: 1048576 }, // the smallest one; its storage is a card
+  };
   const form = $("fitform");
-  const size = (kib) => (kib >= 1024 ? `${kib / 1024} MB` : `${Number(kib.toPrecision(3))} KB`);
+  const size = (kib) => {
+    const [n, unit] = kib >= 1048576 ? [kib / 1048576, "GB"] : kib >= 1024 ? [kib / 1024, "MB"] : [kib, "KB"];
+    return `${n < 10 ? Number(n.toFixed(1)) : Math.round(n)} ${unit}`;
+  };
+
+  /** Shows one need against what the board has; tells whether there is enough. */
+  function gauge(row, need, has) {
+    const enough = has === undefined || need <= has;
+    row.classList.toggle("over", !enough);
+    row.querySelector("em").textContent = has === undefined ? `${size(need)}, on its card` : `${size(need)} of ${size(has)}`;
+    const share = has === undefined ? 0 : Math.max(1, Math.min(100, (need / has) * 100));
+    row.querySelector("b").style.transform = `translateX(${share - 100}%)`;
+    return enough;
+  }
 
   /** Shows the verdict for the chosen model and board. */
   function judge() {
-    const need = NEEDS[form.elements.model.value], limit = BOARDS[form.elements.board.value];
-    const fits = need <= limit, share = (need / limit) * 100;
-    $("verdict").dataset.fits = fits ? "yes" : "no";
-    $("word").textContent = fits ? "It fits" : "Won't fit";
-    $("why").textContent = fits
-      ? `The model needs ${size(need)} of memory: ${share < 1 ? "less than 1" : Math.round(share)}% of this board's ${size(limit)}.`
-      : `The model needs ${size(need)} of memory. This board has ${size(limit)}. You know before you build anything.`;
-    $("limit").textContent = size(limit);
-    $("needs").textContent = size(need);
-    const part = (kib) => `translateX(${Math.max(1, (kib / Math.max(need, limit)) * 100) - 100}%)`;
-    $("need").style.transform = part(need);
-    $("has").style.transform = part(limit);
-    $("line").textContent = `| ram_kb | ${limit} KiB | ${need} KiB | ${fits ? "pass" : "FAIL"} | manifest | analyze |`;
+    const model = NEEDS[form.elements.model.value], on = form.elements.board.value, board = BOARDS[on];
+    const memory = on === "pi" ? model.pi : model.memory;
+    const works = gauge($("memory"), memory, board.memory), stored = gauge($("storage"), model.storage, board.storage);
+    $("verdict").dataset.fits = works && stored ? "yes" : "no";
+    $("word").textContent = works && stored ? "It fits" : "Won't fit";
+    const times = (need, has) => `${Number((need / has).toFixed(1))} times`;
+    $("why").textContent = works && stored
+      ? `It needs ${size(memory)} of memory while it runs, and ${size(model.storage)} to store it.`
+      : works
+        ? `Enough memory to run it, but it takes ${times(model.storage, board.storage)} the flash this board has.`
+        : `It needs ${times(memory, board.memory)} the memory this board has. Better to know now than on the bench.`;
   }
   form.addEventListener("change", judge);
   form.addEventListener("submit", (event) => event.preventDefault());
