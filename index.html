@@ -43,15 +43,15 @@
     </div>
     <div class="terminal" role="img" aria-label="A terminal: noesis init starts the finger-counting example, noesis run builds it and it counts the fingers in all six pictures correctly">
       <div class="bar"><i></i><i></i><i></i></div>
-<pre><code><span class="line"><span class="prompt">$</span> noesis init --example fingers</span>
+<pre><code><span class="line"><span class="prompt">$</span> noesis init --example finger-counter</span>
 <span class="line"><span class="muted">wrote noesis.yml, src/main.c, models/model.tflite</span></span>
 <span class="line"><span class="prompt">$</span> noesis run</span>
 <span class="line"><span class="muted">convert · inspect · compile · analyze · package</span></span>
 <span class="line"><span class="good">passed</span></span>
-<span class="line">fingers: picture 0: 0 fingers (78%)</span>
-<span class="line">fingers: picture 3: 3 fingers (85%)</span>
-<span class="line">fingers: picture 5: 5 fingers (100%)</span>
-<span class="line">fingers: done: 6 pictures, <span class="good">6 of them counted rightly</span></span></code></pre>
+<span class="line">finger-counter: picture 0: 0 fingers (100%)</span>
+<span class="line">finger-counter: picture 3: 3 fingers (98%)</span>
+<span class="line">finger-counter: picture 5: 5 fingers (99%)</span>
+<span class="line">finger-counter: done: 6 pictures, <span class="good">6 of them counted rightly</span></span></code></pre>
     </div>
   </div>
 
@@ -64,7 +64,7 @@
 
   <section id="try" aria-labelledby="try-title">
     <h2 class="title" id="try-title">Don't take our word for it. Draw a digit.</h2>
-    <p class="lead title">This is the model from our handwritten digits example: 44 KB, small enough for a microcontroller. It reads slanted and wobbly digits, and it can tell when a drawing isn't one. It is running right here, in your browser.</p>
+    <p class="lead title">This is the model from our Digit Pad example: 44 KB, small enough for a microcontroller. It reads slanted and wobbly digits, and it can tell when a drawing isn't one. It is running right here, in your browser.</p>
     <noscript><p class="pill">The live demos need JavaScript.</p></noscript>
     <div class="demo digit" id="digit" hidden>
       <div class="padbox">
